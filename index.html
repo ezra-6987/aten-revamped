@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Product Categories — Example</title>
+
+  <!-- ====== Styles (embedded for easy testing) ====== -->
+  <style>
+    :root{
+      --bg:#ffffff;
+      --muted:#7a7a7a;
+      --blue:#2aa0d6;
+      --card-shadow: 0 6px 18px rgba(20,20,20,0.06);
+      --container:1200px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:#222;line-height:1.45}
+    .container{max-width:var(--container);margin:0 auto;padding:0 20px}
+
+    /* Header */
+    header.site-header{border-bottom:1px solid #eee;background:#fff;position:sticky;top:0;z-index:50}
+    .header-inner{display:flex;align-items:center;gap:18px;padding:14px 0}
+    .logo{font-weight:700;color:var(--blue);text-decoration:none;font-size:22px}
+    .search-wrap{margin-left:auto;display:flex;align-items:center;gap:8px}
+    .search-wrap input{padding:10px 12px;border:1px solid #ddd;border-radius:3px;width:300px;max-width:45vw}
+    .btn{background:#f6f6f6;border:1px solid #ddd;padding:9px 12px;border-radius:4px;cursor:pointer}
+    .btn.primary{background:var(--blue);color:#fff;border:0}
+
+    /* Page header / title area */
+    .page-header{padding:28px 0 12px;border-bottom:1px solid #f0f0f0}
+    .page-title{font-size:34px;margin:0 0 8px}
+    .page-controls{display:flex;gap:12px;align-items:center}
+    .pill{border:1px solid var(--blue);color:var(--blue);padding:8px 12px;border-radius:6px;font-size:14px}
+
+    /* Layout: sidebar + content */
+    .layout{display:grid;grid-template-columns:260px 1fr;gap:30px;padding:28px 0}
+    /* categories */
+    .categories{background:#fff;padding:14px;border-radius:6px;border:1px solid #eee}
+    .categories h4{margin:0 0 10px;font-size:16px}
+    .cat-list{list-style:none;padding:0;margin:0}
+    .cat-list li{padding:10px 6px;border-bottom:1px dashed #f1f1f1;display:flex;justify-content:space-between;align-items:center}
+    .cat-list li a{color:var(--muted);text-decoration:none}
+    .cat-count{background:#f5f5f5;padding:4px 8px;border-radius:20px;color:#666;font-size:13px}
+
+    /* grid of cards */
+    .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:28px}
+    .card{
+      background:#fff;border-radius:6px;border:1px solid #eee;overflow:hidden;
+      box-shadow: var(--card-shadow);display:flex;flex-direction:column;
+    }
+    .card .media{position:relative;min-height:200px;display:block;overflow:hidden}
+    .card .media img{width:100%;height:100%;object-fit:cover;display:block}
+    .card .body{padding:18px 18px 22px;flex:1;display:flex;flex-direction:column}
+    .card .title{font-size:18px;margin:0 0 8px}
+    .card .desc{color:var(--muted);font-size:14px;flex:1}
+    .card .cta-row{margin-top:12px;display:flex;align-items:center;gap:10px}
+    .cta-row a.learn{display:inline-block;background:linear-gradient(180deg,var(--blue),#0f87b6);color:#fff;padding:10px 18px;border-radius:3px;text-decoration:none}
+    .cta-row a.small{font-size:13px;color:var(--muted);text-decoration:none}
+
+    /* visual top 'fade' like in screenshot */
+    .card .media::after{
+      content:"";
+      position:absolute;left:0;right:0;bottom:0;height:60px;
+      background:linear-gradient(transparent, rgba(255,255,255,0.9));
+      pointer-events:none;
+    }
+
+    /* footer badges (optional) */
+    .card .footer-badge{padding:12px 18px;border-top:1px solid #f5f5f5;background:#fcfcfc;font-size:13px;color:var(--muted)}
+
+    /* responsive / mobile */
+    @media (max-width: 980px){
+      .layout{grid-template-columns:1fr;gap:20px}
+      .cards{grid-template-columns:repeat(1,1fr)}
+      .search-wrap input{width:180px}
+    }
+
+    @media (min-width:1100px){
+      .cards{grid-template-columns:repeat(3,1fr)}
+    }
+
+    /* small utility */
+    .muted{color:var(--muted)}
+    footer.site-footer{background:#111;color:#ddd;padding:26px 0;margin-top:38px}
+    .footer-inner{display:flex;justify-content:space-between;gap:20px;align-items:center}
+
+    .learn-btn {
+  display: inline-block;
+  padding: 10px 22px;
+  font-size: 15px;
+  color: #fff;
+  background: linear-gradient(to bottom, #38a1db, #007bc1);
+  border: 1px solid #0072b1;
+  border-radius: 3px;
+  text-decoration: none;
+  text-align: center;
+  font-weight: 500;
+  transition: background 0.2s ease, transform 0.15s ease;
+  box-shadow: 0 2px 3px rgba(0,0,0,0.1);
+  cursor: pointer;
+}
+
+/* Hover / active states for realism */
+.learn-btn:hover {
+  background: linear-gradient(to bottom, #4cb2e5, #0092dc);
+  transform: translateY(-1px);
+}
+
+.learn-btn:active {
+  background: linear-gradient(to bottom, #007bc1, #005f90);
+  transform: translateY(0);
+}
+
+.btn.learn {
+  background: linear-gradient(#28a0d6, #127bb8);
+  color: #fff;
+  border: 1px solid #0072b1;
+  border-radius: 3px;
+}
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="#">ATEN</a>
+      <nav aria-label="Top links" style="display:none">
+        <!-- optionally put top nav -->
+      </nav>
+
+      <div class="search-wrap" role="search">
+        <input id="searchInput" placeholder="Search Product or keyword" aria-label="Search products" />
+        <button class="btn" id="searchBtn">Go</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="container">
+    <section class="page-header">
+      <h1 class="page-title">Product Categories</h1>
+      <div class="page-controls">
+        <span class="pill">New Products</span>
+        <span class="pill">Discontinued Products</span>
+        <span class="pill">Top FAQs</span>
+      </div>
+    </section>
+
+    <section class="layout" aria-label="Products and categories">
+      <!-- LEFT: categories -->
+      <aside class="categories" aria-labelledby="catTitle">
+        <h4 id="catTitle">Select a Category</h4>
+        <ul class="cat-list" id="categoryList">
+          <li><a href="#" data-cat="kvm">KVM</a><span class="cat-count">333</span></li>
+          <li><a href="#" data-cat="audio">Professional Audio/Video</a><span class="cat-count">280</span></li>
+          <li><a href="#" data-cat="power">Power Distribution</a><span class="cat-count">92</span></li>
+          <li><a href="#" data-cat="racks">Racks</a><span class="cat-count">55</span></li>
+          <li><a href="#" data-cat="usb">USB Solutions</a><span class="cat-count">53</span></li>
+          <li><a href="#" data-cat="serial">Serial Connectivity</a><span class="cat-count">12</span></li>
+          <li><a href="#" data-cat="cables">Cables</a><span class="cat-count">153</span></li>
+        </ul>
+      </aside>
+
+      <!-- RIGHT: product cards -->
+      <section class="products" aria-live="polite">
+        <div class="cards" id="cardsGrid">
+          <!-- card 1 -->
+          <article class="card" data-category="audio">
+            <div class="media">
+              <img src="image/Audio Series_0415.png" alt="Audio product" loading="lazy" />
+            </div>
+            <div class="body">
+              <h3 class="title">Audio</h3>
+              <p class="desc">The ATEN Professional Audio System is a complete Pro AV audio solution that offers crystal-clear audio and integrates seamlessly with Pro AV products.</p>
+              <div class="cta-row">
+                <a href="product-list.html?category=audio" class="learn-btn">Learn More</a>
+                <a href="product-list.html?category=audio" class="small">Explore category</a>
+              </div>
+            </div>
+            <div class="footer-badge muted">Management / Control Software · Networked AV</div>
+          </article>
+
+          <!-- card 2 -->
+          <article class="card" data-category="control">
+            <div class="media">
+              <img src="image/banner_products_with_Awards-2.png" alt="Control System" loading="lazy" />
+            </div>
+            <div class="body">
+              <h3 class="title">Control System</h3>
+              <p class="desc">Ethernet-based management system that connects all hardware devices in a room/facility to provide centralized control directly via handheld devices / wall mounted keypad.</p>
+              <div class="cta-row">
+                <a href="product-list.html?category=control" class="learn-btn">Learn More</a>
+                <a href="product-list.html?category=control" class="small">Explore category</a>
+              </div>
+            </div>
+            <div class="footer-badge muted">Control · Software</div>
+          </article>
+
+          <!-- card 3 -->
+          <article class="card" data-category="management">
+            <div class="media">
+              <img src="image/SubCategory_ProAV_Software_Management.png" alt="Management software" loading="lazy" />
+            </div>
+            <div class="body">
+              <h3 class="title">Management / Control Software</h3>
+              <p class="desc">Find all your ATEN Control System software here, including Mobile App, Database Generator, ControlAssist and Configurator Software.</p>
+              <div class="cta-row">
+                <a href="product-list.html?category=management" class="learn-btn">Learn More</a>
+                <a href="product-list.html?category=control" class="small">Explore category</a>
+              </div>
+            </div>
+            <div class="footer-badge muted">Software · Control</div>
+          </article>
+
+          <!-- card 4 -->
+          <article class="card" data-category="networked">
+            <div class="media">
+              <img src="image/Products_Turnkey_VE8962.png" alt="Networked AV" loading="lazy" />
+            </div>
+            <div class="body">
+              <h3 class="title">Networked AV</h3>
+              <p class="desc">Effective, easy-to-use digital signage solutions that deliver visually lossless 1080p/4K AV signals with low latency over long distances via a standard Gigabit network.</p>
+              <div class="cta-row">
+                <a href="product-list.html?category=networked" class="learn-btn">Learn More</a>
+                <a href="product-list.html?category=control" class="small">Explore category</a>
+              </div>
+            </div>
+            <div class="footer-badge muted">Networked AV · Signage</div>
+          </article>
+
+          <!-- more cards can be added here -->
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© 2025 ATEN INTERNATIONAL Co., Ltd.</div>
+      <div class="muted">Sitemap / Privacy Policy</div>
+    </div>
+  </footer>
+
+  <!-- ====== Small JS for search & category filtering ====== -->
+  <script>
+    (function(){
+      const categoryList = document.querySelectorAll('#categoryList a');
+      const cards = Array.from(document.querySelectorAll('#cardsGrid .card'));
+      const searchInput = document.getElementById('searchInput');
+      const searchBtn = document.getElementById('searchBtn');
+
+      // category click -> filter by data-cat (simple case-insensitive match)
+      categoryList.forEach(a => {
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          const cat = a.dataset.cat.trim().toLowerCase();
+          // highlight clicked (simple)
+          categoryList.forEach(x => x.style.fontWeight = '400');
+          a.style.fontWeight = '700';
+          // show/hide cards
+          cards.forEach(card => {
+            const matches = (card.dataset.category || '').toLowerCase().includes(cat) || cat === '';
+            card.style.display = matches ? '' : 'none';
+          });
+          // scroll to products area
+          document.querySelector('.products').scrollIntoView({behavior:'smooth', block:'start'});
+        });
+      });
+
+      // search - naive full-text search over title + desc
+      function runSearch() {
+        const q = (searchInput.value || '').trim().toLowerCase();
+        if(!q) {
+          cards.forEach(c => c.style.display = '');
+          return;
+        }
+        cards.forEach(c => {
+          const title = (c.querySelector('.title')?.textContent || '').toLowerCase();
+          const desc  = (c.querySelector('.desc')?.textContent || '').toLowerCase();
+          const show = title.includes(q) || desc.includes(q);
+          c.style.display = show ? '' : 'none';
+        });
+      }
+
+      searchBtn.addEventListener('click', runSearch);
+      searchInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') runSearch(); });
+
+      // accessibility: allow keyboard focus on cards
+      cards.forEach(c => c.setAttribute('tabindex','0'));
+    })();
+  </script>
+</body>
+</html>

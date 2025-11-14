@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Video Switches — Catalog</title>
+
+  <style>
+    :root{
+      --blue:#1e9ad6;
+      --muted:#7b7b7b;
+      --card-border:#e9eef1;
+      --container:1200px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:#fff;color:#222}
+    .container{max-width:var(--container);margin:0 auto;padding:18px}
+
+    /* Header */
+    header.topbar{border-bottom:1px solid #eef2f4;background:#fff;position:sticky;top:0;z-index:60}
+    .top-inner{display:flex;align-items:center;gap:12px;padding:14px 18px}
+    .logo{font-weight:700;color:var(--blue);text-decoration:none;font-size:20px}
+    .search{margin-left:auto;display:flex;gap:8px;align-items:center}
+    .search input{padding:9px;border:1px solid #d8dee3;border-radius:3px;width:320px;max-width:50vw}
+    .btn{padding:9px 12px;border-radius:4px;border:1px solid #cfe6f5;background:#f6fbfd;cursor:pointer}
+    .btn.primary{background:var(--blue);color:#fff;border:0}
+
+    /* Title + controls */
+    .page-head{display:flex;align-items:center;gap:12px;padding:18px 0;border-bottom:1px solid #f3f5f6}
+    .page-title{font-size:26px;margin:0;color:#1e3440}
+    .controls{margin-left:auto;display:flex;gap:10px;align-items:center}
+    .pill{padding:8px 12px;border-radius:4px;border:1px solid var(--blue);color:var(--blue);background:transparent;font-size:14px}
+
+    /* layout */
+    .layout{display:grid;grid-template-columns:280px 1fr;gap:24px;padding:22px 0}
+    /* categories panel */
+    .category-panel{background:#fbfcfd;border:1px solid #eef2f4;border-radius:6px;padding:12px}
+    .category-head{display:flex;justify-content:space-between;align-items:center}
+    .category-head h4{margin:0;font-size:15px}
+    .cat-list{list-style:none;padding:10px 0 0;margin:0}
+    .cat-list li{padding:10px 0;border-bottom:1px solid #f2f5f6;display:flex;justify-content:space-between;align-items:center}
+    .cat-list li a{color:var(--muted);text-decoration:none}
+
+    /* top filters row inside content */
+    .content-top{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+    .filter-toggle{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:4px;background:#eef9ff;border:1px solid #d3eef9;color:var(--blue)}
+
+    /* grid cards */
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+    .card{background:#fff;border:1px solid var(--card-border);border-radius:6px;padding:12px;display:flex;flex-direction:column;min-height:360px;position:relative}
+    .badge{position:absolute;right:12px;top:12px;background:#fff;border-radius:6px;padding:6px 8px;border:1px dashed #f1d4f5;font-size:12px;color:#b13aa6}
+    .media{display:block;height:190px;overflow:hidden;border-radius:4px;border:1px solid #f1f3f4;background:#fafafa;display:flex;align-items:center;justify-content:center}
+    .media img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+    .card-body{padding:12px 6px 6px;flex:1;display:flex;flex-direction:column}
+    .compare-row{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin-bottom:8px}
+    .model{font-weight:600;margin:6px 0 4px}
+    .subtitle{color:var(--muted);font-size:14px;margin:0 0 12px;flex:0 0 auto}
+    .card hr{border:0;border-top:1px solid #f2f4f5;margin:8px 0 10px}
+    .quote-btn{border:1px solid #bfe5f6;padding:10px;border-radius:4px;background:transparent;color:var(--blue);cursor:pointer;width:100%}
+
+    /* small footer line in card */
+    .card-foot{margin-top:12px;color:var(--muted);font-size:13px}
+
+    /* empty state */
+    .empty{padding:40px;text-align:center;color:var(--muted)}
+
+    /* footer */
+    footer.site-footer{margin-top:30px;border-top:1px solid #eef2f4;padding:22px 0;color:var(--muted);font-size:14px}
+
+    /* responsive */
+    @media (max-width:980px){
+      .layout{grid-template-columns:1fr;gap:18px}
+      .grid{grid-template-columns:repeat(1,1fr)}
+      .search input{width:calc(100vw - 260px)}
+    }
+    @media (min-width:1240px){
+      .grid{grid-template-columns:repeat(3,1fr)}
+    }
+
+    /* toast */
+    .toast{
+      position:fixed;right:20px;bottom:20px;background:#1e1e1e;color:#fff;padding:12px 16px;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,0.12);opacity:0;transform:translateY(12px);transition:all .28s;z-index:999;
+    }
+    .toast.show{opacity:1;transform:translateY(0)}
+
+    .quote-btn,
+    .quote-btn:link,
+    .quote-btn:visited {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 18px;
+    border-radius: 5px;
+    background: linear-gradient(#28a0d6, #127bb8);
+    color: #fff;
+    font-weight: 500;
+    text-decoration: none;
+    border: 1px solid #0b6da2;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .quote-btn:hover {
+    background: linear-gradient(#33b0e8, #1589c8);
+    transform: translateY(-1px);
+    }
+
+    /* make grid items align to top so cards line up nicely */
+    .grid {
+    display: grid; /* your existing grid rules kept */
+    align-items: start;          /* <-- important: align grid items at the top */
+    grid-auto-rows: auto;        /* ensure rows size by content */
+    }
+
+    /* ensure card doesn't force giant height - let content decide */
+    .card {
+    min-height: 0;               /* allow card to shrink if content is small */
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+    }
+
+    /* media (image area) should not grow unexpectedly */
+    .media {
+    background: #fafafa;        /* soft neutral background */
+    height: 190px;              /* fixed visual area - adjust if you need */
+    min-height: 0;              /* avoid forcing extra height from children */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    }
+
+    /* always force images to behave responsively inside the media box */
+    .media img {
+    display: block;
+    max-width: 100%;
+    width: 100%;
+    height: auto;
+    object-fit: contain; /* ensures the image fits without distortion */
+    }
+
+    /* if thumbnails exist, keep them constrained */
+    .thumbnail, .thumb {
+    width: 80px;
+    height: 56px;
+    object-fit: cover;
+    display: block;
+    }
+
+    /* Keep button styling separate so it doesn't affect boxes */
+    .quote-btn {
+    display: inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding: 12px 14px;
+    border-radius: 4px;
+    border: 1px solid #0b6da2;
+    background: linear-gradient(#28a0d6, #127bb8);
+    color: #fff;
+    cursor: pointer;
+    width: auto; /* avoid full-width if not intended */
+    }
+
+  </style>
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="container top-inner">
+      <a class="logo" href="index.html" aria-label="Go to home">ATEN</a>
+
+      <div class="search" role="search">
+        <input id="q" placeholder="Search Product or keyword" aria-label="Search products" />
+        <button class="btn" id="btnSearch">Go</button>
+        <button class="btn" id="btnFilter">Filter (0)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" role="main">
+    <div class="page-head">
+      <h2 class="page-title">Video Switches</h2>
+    </div>
+
+    <div class="layout" aria-label="Product listing layout">
+      <!-- LEFT: categories -->
+      <aside class="category-panel" aria-labelledby="catHeading">
+        <div class="category-head">
+          <h4 id="catHeading">Select a Category</h4>
+          <button class="btn" id="toggleCats" aria-expanded="true">▾</button>
+        </div>
+
+        <ul class="cat-list" id="catList">
+          <li><a href="#" data-cat="all">All</a><span class="cat-count">—</span></li>
+          <li><a href="#" data-cat="hdmi">Video Switches</a><span class="cat-count">8</span></li>
+          <li><a href="#" data-cat="transmitters">Transmitters</a><span class="cat-count">12</span></li>
+          <li><a href="#" data-cat="wallplate">Wall Plate</a><span class="cat-count">5</span></li>
+        </ul>
+      </aside>
+
+      <!-- RIGHT: products -->
+      <section class="products" aria-live="polite">
+        <div class="content-top">
+          <div class="muted">Showing <strong id="visibleCount">6</strong> results</div>
+          <div style="margin-left:auto" class="muted">Sort by:
+            <select id="sort">
+              <option value="default">Default</option>
+              <option value="name">Name</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid" id="productGrid">
+          <!-- Product card template repeated -->
+          <article class="card" data-cat="hdmi" data-name="VS381B">
+            <div class="badge">3★ WARRANTY</div>
+            <div class="media">
+              <img src="image/vs381b.professional-audiovideo.video-switches.45.jpg" alt="VS381B product image" loading="lazy" />
+            </div>
+            <div class="card-body">
+              <div class="model">VS381B</div>
+              <div class="subtitle">3-Port True 4K HDMI Switch</div>
+              <hr />
+              <button class="quote-btn" data-model="vs381b">Add to Quote Cart</button>
+              <div class="card-foot">MSRP: Quote Upon Request</div>
+            </div>
+          </article>
+
+          <article class="card" data-cat="hdmi" data-name="VE3912T">
+            <div class="badge">3★ WARRANTY</div>
+            <div class="media">
+              <img src="image/ve3912t.professional-audiovideo.video-extenders.others.jpg" alt="VE3912T product image" loading="lazy" />
+            </div>
+            <div class="card-body">
+              <div class="model">VE3912T</div>
+              <div class="subtitle">DisplayPort / HDMI / VGA Switch with HDBaseT Transmitter (PoH PD)</div>
+              <hr />
+              <button class="quote-btn" data-model="ve3912t">Add to Quote Cart</button>
+              <div class="card-foot">HDCP 2.2 · HDR</div>
+            </div>
+          </article>
+
+          <article class="card" data-cat="wallplate" data-name="VE2812AUST">
+            <div class="badge">3★ WARRANTY</div>
+            <div class="media">
+              <img src="image/ve2812aust.professional-audiovideo.video-extenders.others_2.jpg" alt="VE2812AUST product image" loading="lazy" />
+            </div>
+            <div class="card-body">
+              <div class="model">VE2812AUST</div>
+              <div class="subtitle">HDMI & VGA HDBaseT Transmitter with US Wall Plate / PoH (4K@100m)</div>
+              <hr />
+              <button class="quote-btn" data-model="ve2812aust">Add to Quote Cart</button>
+              <div class="card-foot">Wall Plate · PoH</div>
+            </div>
+          </article>
+
+          <article class="card" data-cat="wallplate" data-name="VE2812AEUT">
+            <div class="badge">3★ WARRANTY</div>
+            <div class="media">
+              <img src="image/ve2812aeut.professional-audiovideo.video-extenders.others_3.jpg" alt="VE2812AEUT product image" loading="lazy" />
+            </div>
+            <div class="card-body">
+              <div class="model">VE2812AEUT</div>
+              <div class="subtitle">HDMI & VGA HDBaseT Transmitter with EU Wall Plate / PoH (4K@100m)</div>
+              <hr />
+              <button class="quote-btn" data-model="VE2812AEUT">Add to Quote Cart</button>
+              <div class="card-foot">Wall Plate · PoH</div>
+            </div>
+          </article>
+
+          <article class="card" data-cat="transmitters" data-name="VE2812AT">
+            <div class="badge">3★ WARRANTY</div>
+            <div class="media">
+              <img src="image/ve2812at.professional-audiovideo.video-extenders.others.jpg" alt="VE2812AT product image" loading="lazy" />
+            </div>
+            <div class="card-body">
+              <div class="model">VE2812AT</div>
+              <div class="subtitle">HDBaseT Receiver (companion to VE3912T)</div>
+              <hr />
+              <button class="quote-btn" data-model="VE2812AT">Add to Quote Cart</button>
+              <div class="card-foot">Receiver · HDBaseT</div>
+            </div>
+          </article>
+
+          <article class="card" data-cat="transmitters" data-name="VS482">
+            <div class="badge">3★ WARRANTY</div>
+            <div class="media">
+              <img src="image/vs482.professional-audiovideo.video-switches.front.jpg" alt="VS482 product image" loading="lazy" />
+            </div>
+            <div class="card-body">
+              <div class="model">VS482</div>
+              <div class="subtitle">4-Port True 4K HDMI Switch</div>
+              <hr />
+              <button class="quote-btn" data-model="VS482">Add to Quote Cart</button>
+              <div class="card-foot">4K · HDR10</div>
+            </div>
+          </article>
+        </div>
+
+        <div id="noResults" class="empty" style="display:none">No products match your search.</div>
+      </section>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <small>© 2025 ATEN INTERNATIONAL Co., Ltd. — example layout</small>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function(){
+      const cmpCountEl = document.getElementById('cmpCount');
+      const cmpBtn = document.getElementById('cmpBtn');
+      const checkboxes = Array.from(document.querySelectorAll('.cmp-checkbox'));
+      const quoteBtns = Array.from(document.querySelectorAll('.quote-btn'));
+      const grid = document.getElementById('productGrid');
+      const qInput = document.getElementById('q');
+      const btnSearch = document.getElementById('btnSearch');
+      const visibleCount = document.getElementById('visibleCount');
+      const noResults = document.getElementById('noResults');
+      const toast = document.getElementById('toast');
+      const catLinks = Array.from(document.querySelectorAll('#catList a'));
+      const cards = Array.from(document.querySelectorAll('.card'));
+      const sortSelect = document.getElementById('sort');
+
+      // compare basket state (local in-memory)
+      let compareSet = new Set();
+
+      function updateCompareUI(){
+        cmpCountEl.textContent = compareSet.size;
+        // visually tick checkboxes according to set
+        checkboxes.forEach(cb => {
+          const card = cb.closest('.card');
+          const id = (card.dataset.name || card.querySelector('.model')?.textContent || '').trim();
+          cb.checked = compareSet.has(id);
+        });
+      }
+
+      // checkbox toggle
+      checkboxes.forEach(cb => {
+        cb.addEventListener('change', (e)=>{
+          const card = e.target.closest('.card');
+          const id = (card.dataset.name || card.querySelector('.model')?.textContent || '').trim();
+          if(e.target.checked){
+            compareSet.add(id);
+          } else {
+            compareSet.delete(id);
+          }
+          updateCompareUI();
+        });
+      });
+
+      // Add to Quote Cart (simple toast + count in button sample)
+      document.querySelectorAll('.quote-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const id = b.dataset.id;
+          showToast('Redirecting to ' + id + ' details...');
+          setTimeout(() => {
+            window.location.href = `product-detail.html?id=${encodeURIComponent(id)}`;
+          }, 1000); // 1-second delay before redirect
+        });
+      });
+
+      // Search (title + subtitle)
+      function runSearch(){
+        const q = (qInput.value || '').trim().toLowerCase();
+        let visible = 0;
+        cards.forEach(card => {
+          const name = (card.dataset.name || '').toLowerCase();
+          const title = (card.querySelector('.model')?.textContent || '').toLowerCase();
+          const sub = (card.querySelector('.subtitle')?.textContent || '').toLowerCase();
+          const match = !q || name.includes(q) || title.includes(q) || sub.includes(q);
+          card.style.display = match ? '' : 'none';
+          if(match) visible++;
+        });
+        visibleCount.textContent = visible;
+        noResults.style.display = visible === 0 ? '' : 'none';
+      }
+      btnSearch.addEventListener('click', runSearch);
+      qInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') runSearch(); });
+
+      // category filter
+      catLinks.forEach(a=>{
+        a.addEventListener('click', (e)=>{
+          e.preventDefault();
+          const cat = a.dataset.cat;
+          // reset search
+          qInput.value = '';
+          cards.forEach(card=>{
+            const c = (card.dataset.cat || '').toLowerCase();
+            const show = cat === 'all' || c === cat;
+            card.style.display = show ? '' : 'none';
+          });
+          // update visible count
+          const v = cards.filter(c => c.style.display !== 'none').length;
+          visibleCount.textContent = v;
+        });
+      });
+
+      // sort (simple alphabetical by data-name)
+      sortSelect.addEventListener('change', ()=>{
+        const val = sortSelect.value;
+        const nodes = Array.from(grid.children);
+        if(val === 'name'){
+          nodes.sort((a,b)=> {
+            const an = (a.dataset.name||'').localeCompare(b.dataset.name||'');
+            return an;
+          });
+        } else {
+          nodes.sort((a,b)=>0); // keep original order (no-op)
+        }
+        // re-append
+        nodes.forEach(n=> grid.appendChild(n));
+      });
+
+      // small toast helper
+      let toastTimer;
+      function showToast(msg){
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(()=> toast.classList.remove('show'), 2500);
+      }
+
+      // init counts
+      updateCompareUI();
+      visibleCount.textContent = cards.length;
+    })();
+  </script>
+</body>
+</html>
